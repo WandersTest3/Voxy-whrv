@@ -1,0 +1,616 @@
+diff --git a/MobileGlues-cpp/CMakeLists.txt b/MobileGlues-cpp/CMakeLists.txt
+index 6a76915..e2e3ae5 100644
+--- a/MobileGlues-cpp/CMakeLists.txt
++++ b/MobileGlues-cpp/CMakeLists.txt
+@@ -118,6 +118,7 @@ add_library(${CMAKE_PROJECT_NAME} SHARED
+     gl/FSR1/FSR1.cpp
+ 
+     gl/vertexattrib.cpp
++    gl/whrv.cpp
+     glx/lookup.cpp
+     egl/egl.cpp
+     egl/loader.cpp
+diff --git a/MobileGlues-cpp/gl/framebuffer.cpp b/MobileGlues-cpp/gl/framebuffer.cpp
+index 320edc1..106d25e 100644
+--- a/MobileGlues-cpp/gl/framebuffer.cpp
++++ b/MobileGlues-cpp/gl/framebuffer.cpp
+@@ -5,6 +5,7 @@
+ // SPDX-License-Identifier: LGPL-2.1-only
+ // End of Source File Header
+ 
++#include "whrv.h"
+ #include "framebuffer.h"
+ #include "../egl/context.h"
+ #include <mutex>
+@@ -372,7 +373,7 @@ void glBlitFramebuffer(GLint srcX0, GLint srcY0, GLint srcX1, GLint srcY1, GLint
+     LOG()
+     mg_fsr_read_scope_t fsr_read;
+     GLES.glBlitFramebuffer(srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter);
+-    CHECK_GL_ERROR
++    whrv_check_error("glBlitFramebuffer");
+ }
+ 
+ void glDeleteFramebuffers(GLsizei n, const GLuint* names) {
+diff --git a/MobileGlues-cpp/gl/getter.cpp b/MobileGlues-cpp/gl/getter.cpp
+index b58e3dd..f393b0f 100644
+--- a/MobileGlues-cpp/gl/getter.cpp
++++ b/MobileGlues-cpp/gl/getter.cpp
+@@ -222,6 +222,9 @@ void InitGLESBaseExtensions() {
+         extensions.push_back("GL_MG_settings_string_dump");
+     }
+ 
++    extensions.push_back("GL_WHRV_mobileglues");
++    extensions.push_back("GL_ARB_clear_buffer_object");
++
+     const char* base_exts[] = {"GL_ARB_fragment_program",
+                                "GL_ARB_vertex_buffer_object",
+                                "GL_ARB_vertex_array_object",
+diff --git a/MobileGlues-cpp/gl/gl_native.cpp b/MobileGlues-cpp/gl/gl_native.cpp
+index 9c0ec31..4af95cd 100644
+--- a/MobileGlues-cpp/gl/gl_native.cpp
++++ b/MobileGlues-cpp/gl/gl_native.cpp
+@@ -327,7 +327,7 @@ NATIVE_FUNCTION_HEAD(void, glVertexAttribIFormat, GLuint attribindex, GLint size
+ NATIVE_FUNCTION_HEAD(void, glVertexAttribBinding, GLuint attribindex, GLuint bindingindex) NATIVE_FUNCTION_END_NO_RETURN(void, glVertexAttribBinding, attribindex,bindingindex)
+ NATIVE_FUNCTION_HEAD(void, glVertexBindingDivisor, GLuint bindingindex, GLuint divisor) NATIVE_FUNCTION_END_NO_RETURN(void, glVertexBindingDivisor, bindingindex,divisor)
+ NATIVE_FUNCTION_HEAD(void, glBlendBarrier) NATIVE_FUNCTION_END_NO_RETURN(void, glBlendBarrier)
+-NATIVE_FUNCTION_HEAD(void, glCopyImageSubData, GLuint srcName, GLenum srcTarget, GLint srcLevel, GLint srcX, GLint srcY, GLint srcZ, GLuint dstName, GLenum dstTarget, GLint dstLevel, GLint dstX, GLint dstY, GLint dstZ, GLsizei srcWidth, GLsizei srcHeight, GLsizei srcDepth) NATIVE_FUNCTION_END_NO_RETURN(void, glCopyImageSubData, srcName,srcTarget,srcLevel,srcX,srcY,srcZ,dstName,dstTarget,dstLevel,dstX,dstY,dstZ,srcWidth,srcHeight,srcDepth)
++// NATIVE_FUNCTION_HEAD(void, glCopyImageSubData, GLuint srcName, GLenum srcTarget, GLint srcLevel, GLint srcX, GLint srcY, GLint srcZ, GLuint dstName, GLenum dstTarget, GLint dstLevel, GLint dstX, GLint dstY, GLint dstZ, GLsizei srcWidth, GLsizei srcHeight, GLsizei srcDepth) NATIVE_FUNCTION_END_NO_RETURN(void, glCopyImageSubData, srcName,srcTarget,srcLevel,srcX,srcY,srcZ,dstName,dstTarget,dstLevel,dstX,dstY,dstZ,srcWidth,srcHeight,srcDepth)   // implemented in gl/whrv.cpp
+ NATIVE_FUNCTION_HEAD(void, glDebugMessageControl, GLenum source, GLenum type, GLenum severity, GLsizei count, const GLuint *ids, GLboolean enabled) NATIVE_FUNCTION_END_NO_RETURN(void, glDebugMessageControl, source,type,severity,count,ids,enabled)
+ NATIVE_FUNCTION_HEAD(void, glDebugMessageInsert, GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *buf) NATIVE_FUNCTION_END_NO_RETURN(void, glDebugMessageInsert, source,type,id,severity,length,buf)
+ NATIVE_FUNCTION_HEAD(void, glDebugMessageCallback, GLDEBUGPROC callback, const void *userParam) NATIVE_FUNCTION_END_NO_RETURN(void, glDebugMessageCallback, callback,userParam)
+diff --git a/MobileGlues-cpp/gl/gl_stub.cpp b/MobileGlues-cpp/gl/gl_stub.cpp
+index 73aa3e9..a6d6c36 100644
+--- a/MobileGlues-cpp/gl/gl_stub.cpp
++++ b/MobileGlues-cpp/gl/gl_stub.cpp
+@@ -471,7 +471,7 @@ STUB_FUNCTION_HEAD(void, glWindowPos3iv,const GLint* v); STUB_FUNCTION_END_NO_RE
+ STUB_FUNCTION_HEAD(void, glWindowPos3s, GLshort x, GLshort y, GLshort z); STUB_FUNCTION_END_NO_RETURN(void, glWindowPos3s,x,y,z)
+ STUB_FUNCTION_HEAD(void, glWindowPos3sv,const GLshort* v); STUB_FUNCTION_END_NO_RETURN(void, glWindowPos3sv,v)
+ //STUB_FUNCTION_HEAD(void, glGetQueryObjectiv, GLuint id, GLenum pname, GLint* params); STUB_FUNCTION_END_NO_RETURN(void, glGetQueryObjectiv,id,pname,params)
+-STUB_FUNCTION_HEAD(void, glGetBufferSubData, GLenum target, GLintptr offset, GLsizeiptr size, void* data); STUB_FUNCTION_END_NO_RETURN(void, glGetBufferSubData,target,offset,size,data)
++// STUB_FUNCTION_HEAD(void, glGetBufferSubData, GLenum target, GLintptr offset, GLsizeiptr size, void* data); STUB_FUNCTION_END_NO_RETURN(void, glGetBufferSubData,target,offset,size,data)   // implemented in gl/whrv.cpp
+ STUB_FUNCTION_HEAD(void, glGetVertexAttribdv, GLuint index, GLenum pname, GLdouble* params); STUB_FUNCTION_END_NO_RETURN(void, glGetVertexAttribdv,index,pname,params)
+ STUB_FUNCTION_HEAD(void, glVertexAttrib1d, GLuint index, GLdouble x); STUB_FUNCTION_END_NO_RETURN(void, glVertexAttrib1d,index,x)
+ STUB_FUNCTION_HEAD(void, glVertexAttrib1dv, GLuint index, const GLdouble* v); STUB_FUNCTION_END_NO_RETURN(void, glVertexAttrib1dv,index,v)
+@@ -627,8 +627,8 @@ STUB_FUNCTION_HEAD(void, glGetDoublei_v, GLenum target, GLuint index, GLdouble*
+ STUB_FUNCTION_HEAD(void, glGetActiveAtomicCounterBufferiv, GLuint program, GLuint bufferIndex, GLenum pname, GLint* params); STUB_FUNCTION_END_NO_RETURN(void, glGetActiveAtomicCounterBufferiv,program,bufferIndex,pname,params)
+ STUB_FUNCTION_HEAD(void, glDrawTransformFeedbackInstanced, GLenum mode, GLuint id, GLsizei instancecount); STUB_FUNCTION_END_NO_RETURN(void, glDrawTransformFeedbackInstanced,mode,id,instancecount)
+ STUB_FUNCTION_HEAD(void, glDrawTransformFeedbackStreamInstanced, GLenum mode, GLuint id, GLuint stream, GLsizei instancecount); STUB_FUNCTION_END_NO_RETURN(void, glDrawTransformFeedbackStreamInstanced,mode,id,stream,instancecount)
+-STUB_FUNCTION_HEAD(void, glClearBufferData, GLenum target, GLenum internalformat, GLenum format, GLenum type, const void* data); STUB_FUNCTION_END_NO_RETURN(void, glClearBufferData,target,internalformat,format,type,data)
+-STUB_FUNCTION_HEAD(void, glClearBufferSubData, GLenum target, GLenum internalformat, GLintptr offset, GLsizeiptr size, GLenum format, GLenum type, const void* data); STUB_FUNCTION_END_NO_RETURN(void, glClearBufferSubData,target,internalformat,offset,size,format,type,data)
++// STUB_FUNCTION_HEAD(void, glClearBufferData, GLenum target, GLenum internalformat, GLenum format, GLenum type, const void* data); STUB_FUNCTION_END_NO_RETURN(void, glClearBufferData,target,internalformat,format,type,data)   // implemented in gl/whrv.cpp
++// STUB_FUNCTION_HEAD(void, glClearBufferSubData, GLenum target, GLenum internalformat, GLintptr offset, GLsizeiptr size, GLenum format, GLenum type, const void* data); STUB_FUNCTION_END_NO_RETURN(void, glClearBufferSubData,target,internalformat,offset,size,format,type,data)   // implemented in gl/whrv.cpp
+ STUB_FUNCTION_HEAD(void, glGetInternalformati64v, GLenum target, GLenum internalformat, GLenum pname, GLsizei count, GLint64* params); STUB_FUNCTION_END_NO_RETURN(void, glGetInternalformati64v,target,internalformat,pname,count,params)
+ STUB_FUNCTION_HEAD(void, glInvalidateTexSubImage, GLuint texture, GLint level, GLint xoffset, GLint yoffset, GLint zoffset, GLsizei width, GLsizei height, GLsizei depth); STUB_FUNCTION_END_NO_RETURN(void, glInvalidateTexSubImage,texture,level,xoffset,yoffset,zoffset,width,height,depth)
+ STUB_FUNCTION_HEAD(void, glInvalidateTexImage, GLuint texture, GLint level); STUB_FUNCTION_END_NO_RETURN(void, glInvalidateTexImage,texture,level)
+@@ -975,7 +975,7 @@ STUB_FUNCTION_HEAD(void, glWeightusvARB, GLint size, const GLushort* weights); S
+ STUB_FUNCTION_HEAD(void, glWeightuivARB, GLint size, const GLuint* weights); STUB_FUNCTION_END_NO_RETURN(void, glWeightuivARB,size,weights)
+ STUB_FUNCTION_HEAD(void, glWeightPointerARB, GLint size, GLenum type, GLsizei stride, const void* pointer); STUB_FUNCTION_END_NO_RETURN(void, glWeightPointerARB,size,type,stride,pointer)
+ STUB_FUNCTION_HEAD(void, glVertexBlendARB, GLint count); STUB_FUNCTION_END_NO_RETURN(void, glVertexBlendARB,count)
+-STUB_FUNCTION_HEAD(void, glGetBufferSubDataARB, GLenum target, GLintptrARB offset, GLsizeiptrARB size, void* data); STUB_FUNCTION_END_NO_RETURN(void, glGetBufferSubDataARB,target,offset,size,data)
++// STUB_FUNCTION_HEAD(void, glGetBufferSubDataARB, GLenum target, GLintptrARB offset, GLsizeiptrARB size, void* data); STUB_FUNCTION_END_NO_RETURN(void, glGetBufferSubDataARB,target,offset,size,data)   // implemented in gl/whrv.cpp
+ STUB_FUNCTION_HEAD(void, glVertexAttrib1dARB, GLuint index, GLdouble x); STUB_FUNCTION_END_NO_RETURN(void, glVertexAttrib1dARB,index,x)
+ STUB_FUNCTION_HEAD(void, glVertexAttrib1dvARB, GLuint index, const GLdouble* v); STUB_FUNCTION_END_NO_RETURN(void, glVertexAttrib1dvARB,index,v)
+ STUB_FUNCTION_HEAD(void, glVertexAttrib1sARB, GLuint index, GLshort x); STUB_FUNCTION_END_NO_RETURN(void, glVertexAttrib1sARB,index,x)
+diff --git a/MobileGlues-cpp/gl/texture.cpp b/MobileGlues-cpp/gl/texture.cpp
+index f4dd2f7..22c68ef 100644
+--- a/MobileGlues-cpp/gl/texture.cpp
++++ b/MobileGlues-cpp/gl/texture.cpp
+@@ -6,6 +6,7 @@
+ // End of Source File Header
+ 
+ #include "texture.h"
++#include "whrv.h"
+ #include "../config/settings.h"
+ #include "../egl/context.h"
+ #include <mutex>
+@@ -824,6 +825,9 @@ void glTexParameterf(GLenum target, GLenum pname, GLfloat param) {
+         return;
+     }
+ 
++    if (pname == GL_TEXTURE_MIN_FILTER || pname == GL_TEXTURE_MAG_FILTER || pname == GL_TEXTURE_COMPARE_MODE) {
++        param = static_cast<GLfloat>(whrv_tex_param(target, pname, static_cast<GLint>(param)));
++    }
+     GLES.glTexParameterf(target, pname, param);
+     CHECK_GL_ERROR
+ }
+@@ -945,6 +949,7 @@ void glTexImage2D(GLenum target, GLint level, GLint internalFormat, GLsizei widt
+     tex->format = format;
+ 
+     GLES.glTexImage2D(target, level, internalFormat, width, height, border, format, type, fix.pixels);
++    if (level == 0) whrv_tex_storage(target, static_cast<GLenum>(internalFormat));
+ 
+     CHECK_GL_ERROR
+ }
+@@ -1052,6 +1057,7 @@ void glTexStorage2D(GLenum target, GLsizei levels, GLenum internalFormat, GLsize
+     tex->swizzle_param[2] = GL_BLUE;
+     tex->swizzle_param[3] = GL_ALPHA;
+ 
++    whrv_tex_storage(target, internalFormat);
+     GLenum ERR = GLES.glGetError();
+     if (ERR != GL_NO_ERROR) LOG_E("glTexStorage2D ERROR: %d", ERR)
+ }
+@@ -1449,6 +1455,9 @@ void glTexParameteriv(GLenum target, GLenum pname, const GLint* params) {
+         } else {
+             LOG_E("glTexParameteriv: params is nullptr for GL_TEXTURE_SWIZZLE_RGBA")
+         }
++    } else if (params && (pname == GL_TEXTURE_MIN_FILTER || pname == GL_TEXTURE_MAG_FILTER || pname == GL_TEXTURE_COMPARE_MODE)) {
++        GLint value = whrv_tex_param(target, pname, params[0]);
++        GLES.glTexParameteriv(target, pname, &value);
+     } else {
+         GLES.glTexParameteriv(target, pname, params);
+     }
+@@ -1565,6 +1574,7 @@ void glDeleteTextures(GLsizei n, const GLuint* textures) {
+ 
+     for (GLsizei i = 0; i < n; ++i) {
+         MarkTextureObjectForDeletion(textures[i]);
++        whrv_tex_deleted(textures[i]);
+         // Deleting a bound texture resets that binding to 0, in the current context
+         // only, so the driver shadow has to follow or it would keep reporting a
+         // name that no longer exists. The sibling contexts of the share group are
+@@ -1768,6 +1778,7 @@ void glTexParameteri(GLenum target, GLenum pname, GLint param) {
+         return;
+     }
+ 
++    param = whrv_tex_param(target, pname, param);
+     GLES.glTexParameteri(target, pname, param);
+     CHECK_GL_ERROR
+ }
+diff --git a/MobileGlues-cpp/gl/whrv.cpp b/MobileGlues-cpp/gl/whrv.cpp
+new file mode 100644
+index 0000000..c8b53d4
+--- /dev/null
++++ b/MobileGlues-cpp/gl/whrv.cpp
+@@ -0,0 +1,388 @@
++// MobileGlues - gl/whrv.cpp
++// Copyright (c) 2025-2026 MobileGL-Dev
++// Copyright (c) 2026 Wanders_Test3
++// Licensed under the GNU Lesser General Public License v2.1:
++//   https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
++// SPDX-License-Identifier: LGPL-2.1-only
++// End of Source File Header
++
++#include "whrv.h"
++#include "../config/config.h"
++#include "../gles/loader.h"
++#include "buffer.h"
++#include "texture.h"
++#include "mg.h"
++#include <atomic>
++#include <cstdio>
++#include <cstring>
++#include <dlfcn.h>
++#include <fcntl.h>
++#include <mutex>
++#include <signal.h>
++#include <ucontext.h>
++#include <unistd.h>
++#include <unordered_map>
++#include <vector>
++
++#define DEBUG 0
++
++size_t get_buffer_data_size(GLuint buffer);
++
++namespace {
++
++constexpr GLsizeiptr STAGING_CHUNK = 1 << 20;
++
++GLuint g_upload_buffer = 0;
++GLsizeiptr g_upload_size = 0;
++GLuint g_read_buffer = 0;
++GLsizeiptr g_read_size = 0;
++std::vector<uint8_t> g_pattern;
++
++struct copy_binding_guard_t {
++    GLuint read;
++    GLuint write;
++    copy_binding_guard_t() {
++        read = mg_driver_bound_buffer(GL_COPY_READ_BUFFER);
++        write = mg_driver_bound_buffer(GL_COPY_WRITE_BUFFER);
++    }
++    ~copy_binding_guard_t() {
++        GLES.glBindBuffer(GL_COPY_READ_BUFFER, read);
++        GLES.glBindBuffer(GL_COPY_WRITE_BUFFER, write);
++    }
++};
++
++GLuint ensure_staging(GLuint& buffer, GLsizeiptr& current, GLsizeiptr size, GLenum usage) {
++    if (buffer == 0) GLES.glGenBuffers(1, &buffer);
++    if (current < size) {
++        GLES.glBindBuffer(GL_COPY_WRITE_BUFFER, buffer);
++        GLES.glBufferData(GL_COPY_WRITE_BUFFER, size, nullptr, usage);
++        current = size;
++    }
++    return buffer;
++}
++
++GLuint real_bound_buffer(GLenum target) {
++    return mg_driver_bound_buffer(target);
++}
++
++int element_size(GLenum format, GLenum type) {
++    int components;
++    switch (format) {
++    case GL_RG:
++    case GL_RG_INTEGER:
++        components = 2;
++        break;
++    case GL_RGB:
++    case GL_RGB_INTEGER:
++        components = 3;
++        break;
++    case GL_RGBA:
++    case GL_RGBA_INTEGER:
++    case GL_BGRA:
++        components = 4;
++        break;
++    default:
++        components = 1;
++        break;
++    }
++    int bytes;
++    switch (type) {
++    case GL_BYTE:
++    case GL_UNSIGNED_BYTE:
++        bytes = 1;
++        break;
++    case GL_SHORT:
++    case GL_UNSIGNED_SHORT:
++    case GL_HALF_FLOAT:
++        bytes = 2;
++        break;
++    default:
++        bytes = 4;
++        break;
++    }
++    return components * bytes;
++}
++
++void fill_pattern(GLsizeiptr size, int element, const void* data) {
++    g_pattern.resize(static_cast<size_t>(size));
++    if (data == nullptr) {
++        memset(g_pattern.data(), 0, g_pattern.size());
++        return;
++    }
++    for (GLsizeiptr i = 0; i < size; i += element) {
++        GLsizeiptr n = (size - i) < element ? (size - i) : element;
++        memcpy(g_pattern.data() + i, data, static_cast<size_t>(n));
++    }
++}
++
++void clear_real_buffer(GLuint real, GLintptr offset, GLsizeiptr size, GLenum format, GLenum type, const void* data) {
++    if (real == 0 || size <= 0) return;
++    const int element = element_size(format, type);
++    GLsizeiptr chunk = STAGING_CHUNK / element * element;
++    if (chunk <= 0) chunk = element;
++    const GLsizeiptr first = size < chunk ? size : chunk;
++    copy_binding_guard_t guard;
++    ensure_staging(g_upload_buffer, g_upload_size, chunk, GL_DYNAMIC_DRAW);
++    fill_pattern(first, element, data);
++    GLES.glBindBuffer(GL_COPY_READ_BUFFER, g_upload_buffer);
++    GLES.glBufferSubData(GL_COPY_READ_BUFFER, 0, first, g_pattern.data());
++    GLES.glBindBuffer(GL_COPY_WRITE_BUFFER, real);
++    GLsizeiptr done = 0;
++    while (done < size) {
++        GLsizeiptr n = (size - done) < first ? (size - done) : first;
++        GLES.glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, 0, offset + done, n);
++        done += n;
++    }
++}
++
++void read_real_buffer(GLuint real, GLintptr offset, GLsizeiptr size, void* out) {
++    if (real == 0 || size <= 0 || out == nullptr) return;
++    copy_binding_guard_t guard;
++    ensure_staging(g_read_buffer, g_read_size, size < 4096 ? 4096 : size, GL_STREAM_READ);
++    GLES.glBindBuffer(GL_COPY_READ_BUFFER, real);
++    GLES.glBindBuffer(GL_COPY_WRITE_BUFFER, g_read_buffer);
++    GLES.glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, offset, 0, size);
++    void* ptr = GLES.glMapBufferRange(GL_COPY_WRITE_BUFFER, 0, size, GL_MAP_READ_BIT);
++    if (ptr == nullptr) {
++        memset(out, 0, static_cast<size_t>(size));
++        LOG_W_FORCE("WHRV: glGetBufferSubData could not map the staging buffer")
++        return;
++    }
++    memcpy(out, ptr, static_cast<size_t>(size));
++    GLES.glUnmapBuffer(GL_COPY_WRITE_BUFFER);
++}
++
++struct depth_param_t {
++    GLint min_filter = GL_NEAREST_MIPMAP_LINEAR;
++    GLint mag_filter = GL_LINEAR;
++    GLint compare_mode = GL_NONE;
++};
++
++std::unordered_map<GLuint, depth_param_t> g_tex_params;
++std::mutex g_tex_mutex;
++
++bool is_depth_format(GLenum internal_format) {
++    switch (internal_format) {
++    case GL_DEPTH_COMPONENT:
++    case GL_DEPTH_COMPONENT16:
++    case GL_DEPTH_COMPONENT24:
++    case GL_DEPTH_COMPONENT32F:
++    case GL_DEPTH_STENCIL:
++    case GL_DEPTH24_STENCIL8:
++    case GL_DEPTH32F_STENCIL8:
++        return true;
++    default:
++        return false;
++    }
++}
++
++GLint effective_filter(GLint filter, GLint compare_mode) {
++    if (compare_mode != GL_NONE) return filter;
++    switch (filter) {
++    case GL_LINEAR:
++        return GL_NEAREST;
++    case GL_LINEAR_MIPMAP_LINEAR:
++    case GL_LINEAR_MIPMAP_NEAREST:
++    case GL_NEAREST_MIPMAP_LINEAR:
++        return GL_NEAREST_MIPMAP_NEAREST;
++    default:
++        return filter;
++    }
++}
++
++std::atomic<int> g_crash_logged{0};
++struct sigaction g_old_actions[32];
++bool g_handler_installed = false;
++
++void write_str(int fd, const char* s) {
++    if (fd >= 0 && s) write(fd, s, strlen(s));
++}
++
++void write_frame(int fd, int index, uintptr_t pc) {
++    char line[512];
++    Dl_info info{};
++    if (dladdr(reinterpret_cast<void*>(pc), &info) && info.dli_fname) {
++        uintptr_t base = reinterpret_cast<uintptr_t>(info.dli_fbase);
++        if (info.dli_sname) {
++            uintptr_t sym = reinterpret_cast<uintptr_t>(info.dli_saddr);
++            snprintf(line, sizeof(line), "  #%02d pc 0x%zx  %s (%s+0x%zx)\n", index, static_cast<size_t>(pc - base),
++                     info.dli_fname, info.dli_sname, static_cast<size_t>(pc - sym));
++        } else {
++            snprintf(line, sizeof(line), "  #%02d pc 0x%zx  %s\n", index, static_cast<size_t>(pc - base),
++                     info.dli_fname);
++        }
++    } else {
++        snprintf(line, sizeof(line), "  #%02d pc 0x%zx  <unknown>\n", index, static_cast<size_t>(pc));
++    }
++    write_str(fd, line);
++}
++
++bool owned_by_jvm(uintptr_t pc) {
++    Dl_info info{};
++    if (!dladdr(reinterpret_cast<void*>(pc), &info) || info.dli_fname == nullptr) return true;
++    return strstr(info.dli_fname, "libjvm") != nullptr || strstr(info.dli_fname, "libjsig") != nullptr;
++}
++
++void chain(int sig, siginfo_t* info, void* context) {
++    struct sigaction& old = g_old_actions[sig];
++    if (old.sa_flags & SA_SIGINFO) {
++        if (old.sa_sigaction) {
++            old.sa_sigaction(sig, info, context);
++            return;
++        }
++    } else if (old.sa_handler == SIG_IGN) {
++        return;
++    } else if (old.sa_handler != SIG_DFL && old.sa_handler != nullptr) {
++        old.sa_handler(sig);
++        return;
++    }
++    signal(sig, SIG_DFL);
++    raise(sig);
++}
++
++void crash_handler(int sig, siginfo_t* info, void* context) {
++    uintptr_t pc = 0;
++    uintptr_t fp = 0;
++    uintptr_t lr = 0;
++    auto* uc = static_cast<ucontext_t*>(context);
++#if defined(__aarch64__)
++    pc = uc->uc_mcontext.pc;
++    fp = uc->uc_mcontext.regs[29];
++    lr = uc->uc_mcontext.regs[30];
++#elif defined(__arm__)
++    pc = uc->uc_mcontext.arm_pc;
++    fp = uc->uc_mcontext.arm_fp;
++    lr = uc->uc_mcontext.arm_lr;
++#elif defined(__x86_64__)
++    pc = uc->uc_mcontext.gregs[REG_RIP];
++    fp = uc->uc_mcontext.gregs[REG_RBP];
++#elif defined(__i386__)
++    pc = uc->uc_mcontext.gregs[REG_EIP];
++    fp = uc->uc_mcontext.gregs[REG_EBP];
++#endif
++    if (!owned_by_jvm(pc) && g_crash_logged.fetch_add(1) < 4) {
++        char path[512];
++        snprintf(path, sizeof(path), "%s/whrv_crash.log", mg_directory_path ? mg_directory_path : "/sdcard/MG");
++        int fd = open(path, O_WRONLY | O_CREAT | O_APPEND, 0644);
++        char head[256];
++        snprintf(head, sizeof(head), "\n=== MobileGlues WHRV native crash: signal %d code %d fault addr %p ===\n", sig,
++                 info ? info->si_code : 0, info ? info->si_addr : nullptr);
++        write_str(fd, head);
++        write_frame(fd, 0, pc);
++        if (lr) write_frame(fd, 1, lr);
++        int index = 2;
++        uintptr_t frame = fp;
++        while (frame != 0 && index < 40) {
++            if (frame & (sizeof(uintptr_t) - 1)) break;
++            auto* words = reinterpret_cast<uintptr_t*>(frame);
++            uintptr_t next = words[0];
++            uintptr_t ret = words[1];
++            if (ret == 0) break;
++            write_frame(fd, index++, ret);
++            if (next <= frame) break;
++            frame = next;
++        }
++        if (fd >= 0) close(fd);
++    }
++    chain(sig, info, context);
++}
++
++} // namespace
++
++void whrv_check_error(const char* where) {
++    static std::atomic<int> reported{0};
++    GLenum error = GLES.glGetError();
++    if (error == GL_NO_ERROR) return;
++    if (reported.fetch_add(1) < 32) LOG_W_FORCE("WHRV: %s raised GL error 0x%X", where, error)
++    mg_set_gl_error(error);
++}
++
++void whrv_install_crash_handler() {
++    if (g_handler_installed) return;
++    g_handler_installed = true;
++    LOG_V("MobileGlues WHRV fork: native buffer clears/readback, depth filtering fix, crash log at whrv_crash.log")
++    const int signals[] = {SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT};
++    for (int sig : signals) {
++        struct sigaction action{};
++        action.sa_sigaction = crash_handler;
++        action.sa_flags = SA_SIGINFO | SA_ONSTACK;
++        sigemptyset(&action.sa_mask);
++        sigaction(sig, &action, &g_old_actions[sig]);
++    }
++}
++
++GLint whrv_tex_param(GLenum target, GLenum pname, GLint param) {
++    if (pname != GL_TEXTURE_MIN_FILTER && pname != GL_TEXTURE_MAG_FILTER && pname != GL_TEXTURE_COMPARE_MODE)
++        return param;
++    TextureObject* tex = mgGetTexObjectByTarget(target);
++    if (tex == nullptr) return param;
++    std::lock_guard<std::mutex> lock(g_tex_mutex);
++    depth_param_t& state = g_tex_params[tex->texture];
++    if (pname == GL_TEXTURE_MIN_FILTER) state.min_filter = param;
++    if (pname == GL_TEXTURE_MAG_FILTER) state.mag_filter = param;
++    if (pname == GL_TEXTURE_COMPARE_MODE) state.compare_mode = param;
++    if (!is_depth_format(tex->internal_format)) return param;
++    if (pname == GL_TEXTURE_COMPARE_MODE) {
++        GLES.glTexParameteri(target, GL_TEXTURE_COMPARE_MODE, param);
++        GLES.glTexParameteri(target, GL_TEXTURE_MIN_FILTER, effective_filter(state.min_filter, param));
++        GLES.glTexParameteri(target, GL_TEXTURE_MAG_FILTER, effective_filter(state.mag_filter, param));
++        return param;
++    }
++    return effective_filter(param, state.compare_mode);
++}
++
++void whrv_tex_storage(GLenum target, GLenum internal_format) {
++    if (!is_depth_format(internal_format)) return;
++    TextureObject* tex = mgGetTexObjectByTarget(target);
++    if (tex == nullptr) return;
++    depth_param_t state;
++    {
++        std::lock_guard<std::mutex> lock(g_tex_mutex);
++        state = g_tex_params[tex->texture];
++    }
++    GLES.glTexParameteri(target, GL_TEXTURE_MIN_FILTER, effective_filter(state.min_filter, state.compare_mode));
++    GLES.glTexParameteri(target, GL_TEXTURE_MAG_FILTER, effective_filter(state.mag_filter, state.compare_mode));
++}
++
++void whrv_tex_deleted(GLuint texture) {
++    std::lock_guard<std::mutex> lock(g_tex_mutex);
++    g_tex_params.erase(texture);
++}
++
++extern "C"
++{
++    GLAPI GLAPIENTRY void glClearBufferSubData(GLenum target, GLenum internalformat, GLintptr offset, GLsizeiptr size,
++                                               GLenum format, GLenum type, const void* data) {
++        LOG()
++        clear_real_buffer(real_bound_buffer(target), offset, size, format, type, data);
++        CHECK_GL_ERROR
++    }
++
++    GLAPI GLAPIENTRY void glClearBufferData(GLenum target, GLenum internalformat, GLenum format, GLenum type,
++                                            const void* data) {
++        LOG()
++        const GLuint name = find_bound_buffer_by_target(target);
++        const GLsizeiptr size = static_cast<GLsizeiptr>(get_buffer_data_size(name));
++        clear_real_buffer(real_bound_buffer(target), 0, size, format, type, data);
++        CHECK_GL_ERROR
++    }
++
++    GLAPI GLAPIENTRY void glGetBufferSubData(GLenum target, GLintptr offset, GLsizeiptr size, void* data) {
++        LOG()
++        read_real_buffer(real_bound_buffer(target), offset, size, data);
++        CHECK_GL_ERROR
++    }
++
++    GLAPI GLAPIENTRY void glCopyImageSubData(GLuint srcName, GLenum srcTarget, GLint srcLevel, GLint srcX, GLint srcY,
++                                             GLint srcZ, GLuint dstName, GLenum dstTarget, GLint dstLevel, GLint dstX,
++                                             GLint dstY, GLint dstZ, GLsizei srcWidth, GLsizei srcHeight,
++                                             GLsizei srcDepth) {
++        LOG()
++        GLES.glCopyImageSubData(srcName, srcTarget, srcLevel, srcX, srcY, srcZ, dstName, dstTarget, dstLevel, dstX,
++                                dstY, dstZ, srcWidth, srcHeight, srcDepth);
++        whrv_check_error("glCopyImageSubData");
++    }
++
++    GLAPI GLAPIENTRY void glGetBufferSubDataARB(GLenum target, GLintptr offset, GLsizeiptr size, void* data)
++        __attribute__((alias("glGetBufferSubData")));
++}
+diff --git a/MobileGlues-cpp/gl/whrv.h b/MobileGlues-cpp/gl/whrv.h
+new file mode 100644
+index 0000000..db6575c
+--- /dev/null
++++ b/MobileGlues-cpp/gl/whrv.h
+@@ -0,0 +1,25 @@
++// MobileGlues - gl/whrv.h
++// Copyright (c) 2026 Wanders_Test3
++// Licensed under the GNU Lesser General Public License v2.1:
++//   https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
++// SPDX-License-Identifier: LGPL-2.1-only
++// End of Source File Header
++
++#ifndef MOBILEGLUES_WHRV_H
++#define MOBILEGLUES_WHRV_H
++
++#include "../includes.h"
++#include "log.h"
++#include <GL/gl.h>
++
++void whrv_install_crash_handler();
++
++void whrv_check_error(const char* where);
++
++GLint whrv_tex_param(GLenum target, GLenum pname, GLint param);
++
++void whrv_tex_storage(GLenum target, GLenum internal_format);
++
++void whrv_tex_deleted(GLuint texture);
++
++#endif
+diff --git a/MobileGlues-cpp/main.cpp b/MobileGlues-cpp/main.cpp
+index c2b9b25..25e84bf 100644
+--- a/MobileGlues-cpp/main.cpp
++++ b/MobileGlues-cpp/main.cpp
+@@ -5,6 +5,7 @@
+ // SPDX-License-Identifier: LGPL-2.1-only
+ // End of Source File Header
+ 
++#include "gl/whrv.h"
+ #include "config/settings.h"
+ #include "config/stats.h"
+ #include "egl/egl.h"
+@@ -71,6 +72,8 @@ void proc_init() {
+ 
+     init_settings_post();
+ 
++    whrv_install_crash_handler();
++
+ #if PROFILING
+     init_perfetto();
+ #endif
+diff --git a/MobileGlues-cpp/version.h b/MobileGlues-cpp/version.h
+index b439513..4376bdc 100644
+--- a/MobileGlues-cpp/version.h
++++ b/MobileGlues-cpp/version.h
+@@ -31,7 +31,7 @@
+ #define VERSION_DEV_NUMBER 1
+ #endif
+ 
+-#define VERSION_SUFFIX ""
++#define VERSION_SUFFIX "-whrv.2"
+ 
+ #define MOBILEGLUES_VERSION_H
+ 
