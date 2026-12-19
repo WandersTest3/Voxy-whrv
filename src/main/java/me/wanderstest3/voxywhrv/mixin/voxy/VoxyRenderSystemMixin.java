@@ -7,6 +7,8 @@ import me.cortex.voxy.commonImpl.VoxyCommon;
 import me.cortex.voxy.commonImpl.VoxyInstance;
 import me.wanderstest3.voxywhrv.WhrvCull;
 import me.wanderstest3.voxywhrv.WhrvEnv;
+import me.wanderstest3.voxywhrv.WhrvGpuIndirect;
+import me.wanderstest3.voxywhrv.WhrvIndirect;
 import me.wanderstest3.voxywhrv.WhrvLogs;
 import me.wanderstest3.voxywhrv.WhrvProbe;
 import me.wanderstest3.voxywhrv.WhrvStatus;
@@ -26,6 +28,25 @@ public abstract class VoxyRenderSystemMixin {
     private static long voxywhrv$frames;
     @Unique
     private static long voxywhrv$nullViewport;
+
+    @Inject(method={"<init>"}, at={@At(value="RETURN")})
+    private void voxywhrv$created(CallbackInfo ci) {
+        WhrvTrace.rearm("Voxy render system created");
+    }
+
+    @Inject(method={"shutdown"}, at={@At(value="HEAD")})
+    private void voxywhrv$beforeShutdown(CallbackInfo ci) {
+        GL11C.glFinish();
+        WhrvTrace.rearm("Voxy render system shutting down, GPU idle");
+    }
+
+    @Inject(method={"shutdown"}, at={@At(value="TAIL")})
+    private void voxywhrv$afterShutdown(CallbackInfo ci) {
+        GL11C.glFinish();
+        WhrvIndirect.reset();
+        WhrvGpuIndirect.reset();
+        WhrvEnv.LOGGER.info("Voxy render system shut down, GPU idle and cached draw state cleared");
+    }
 
     @Inject(method={"renderOpaque"}, at={@At(value="HEAD")})
     private void voxywhrv$count(Viewport<?> viewport, int depth, int colour, CallbackInfo ci) {

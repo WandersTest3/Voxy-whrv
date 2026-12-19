@@ -31,6 +31,11 @@ public final class WhrvIndirect {
         }
     }
 
+    public static void reset() {
+        drawBuffer = 0;
+        parameterBuffer = 0;
+    }
+
     private static ByteBuffer scratch(int bytes) {
         if (scratch == null || scratch.capacity() < bytes) {
             if (scratch != null) {

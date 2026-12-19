@@ -1,4 +1,13 @@
-Voxy WHRV bundles Android (Bionic) builds of the following native libraries, compiled from unmodified upstream sources with the Android NDK r28c.
+Voxy WHRV - third-party notices
+
+Voxy
+  Voxy WHRV is an add-on for Voxy by MCRcortex (https://github.com/MCRcortex/voxy).
+  Voxy is All Rights Reserved. It is not included in, and not redistributed by, Voxy WHRV.
+  Voxy WHRV changes Voxy's behaviour at runtime through Mixin; it contains no Voxy code.
+
+Bundled native libraries
+  Android (Bionic) builds compiled with the Android NDK r28c. The build scripts are in natives-build.
+  The sources are unmodified upstream releases, except where a change is listed below.
 
 natives/<abi>/liblwjgl_zstd.so
   LWJGL 3.4.1 zstd bindings (BSD-3-Clause) - licenses/LWJGL_LICENSE.txt
@@ -14,9 +23,16 @@ natives/<abi>/librocksdbjni.so
   Portions derived from LevelDB (BSD-3-Clause) - licenses/ROCKSDB_LICENSE_LEVELDB.txt
   Zstandard (BSD) - licenses/ZSTD_LICENSE.txt
   LLVM libc++ (Apache License 2.0 with LLVM Exceptions), statically linked by the Android NDK
+  Modified: the armeabi-v7a build adds a clock_gettime timer for 32-bit ARM in
+  utilities/transactions/lock/range/range_tree/lib/portability/toku_time.h
+  (natives-build/rocksdb-armv7-timer.patch, by Wanders_Test3). Other ABIs use unmodified sources.
 
 natives/<abi>/libwhrv_glsl.so
-  Voxy WHRV GLSL to GLSL ES translator (JNI glue, natives-build/glsl)
+  Voxy WHRV GLSL to GLSL ES translator; the JNI glue in natives-build/glsl is part of Voxy WHRV
   glslang (BSD-3-Clause and other permissive licenses) - licenses/GLSLANG_LICENSE.txt
   SPIRV-Cross (Apache License 2.0) - licenses/SPIRV_CROSS_LICENSE.txt
   LLVM libc++ (Apache License 2.0 with LLVM Exceptions), statically linked by the Android NDK
+
+Repository only (not part of the mod jar)
+  MobileGlues-WHRV/ - modified MobileGlues and its plugin app, GNU LGPL-2.1.
+  See MobileGlues-WHRV/LICENSE and MobileGlues-WHRV/NOTICE-WHRV.md.

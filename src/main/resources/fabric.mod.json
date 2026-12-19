@@ -3,11 +3,15 @@
   "id": "voxywhrv",
   "version": "${version}",
   "name": "Voxy WHRV",
-  "description": "Android compatibility layer for Voxy on mobile launchers (PojavLauncher, Zalith, Fold Craft Launcher and forks). Ships Android builds of LWJGL zstd, LWJGL LMDB and RocksDB JNI, and adapts Voxy to Bionic.",
+  "description": "Unofficial Android compatibility add-on for Voxy on mobile launchers (PojavLauncher, Zalith, Fold Craft Launcher and forks). Requires Voxy by MCRcortex, which is not included. Ships Android builds of LWJGL zstd, LWJGL LMDB and RocksDB JNI.",
   "authors": [
     "Wanders_Test3"
   ],
-  "license": "ShadersPack Test3 License V1.0",
+  "contact": {
+    "sources": "https://github.com/WandersTest3/Voxy-whrv",
+    "issues": "https://github.com/WandersTest3/Voxy-whrv/issues"
+  },
+  "license": "Mod Test3 License V1.0",
   "environment": "client",
   "entrypoints": {
     "client": [

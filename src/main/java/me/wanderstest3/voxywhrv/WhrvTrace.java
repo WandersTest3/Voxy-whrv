@@ -28,6 +28,14 @@ public final class WhrvTrace {
         WhrvEnv.LOGGER.info("Frame {} reached {} (glError={})", frame, name, error);
     }
 
+    public static void rearm(String reason) {
+        frame = 0;
+        if (WhrvEnv.ANDROID) {
+            GL11C.glFinish();
+            WhrvEnv.LOGGER.info("Frame trace restarted: {} (glError={})", reason, GL11C.glGetError());
+        }
+    }
+
     public static void endFrame() {
         if (frame < 3) {
             WhrvTrace.step("frame end");

@@ -55,6 +55,10 @@ public final class WhrvGpuIndirect {
         return supported;
     }
 
+    public static void reset() {
+        PROGRAMS.clear();
+    }
+
     private static boolean programReady(int drawProgram) {
         Boolean ready = PROGRAMS.get(drawProgram);
         if (ready == null) {
