@@ -1,0 +1,22 @@
+Voxy WHRV bundles Android (Bionic) builds of the following native libraries, compiled from unmodified upstream sources with the Android NDK r28c.
+
+natives/<abi>/liblwjgl_zstd.so
+  LWJGL 3.4.1 zstd bindings (BSD-3-Clause) - licenses/LWJGL_LICENSE.txt
+  Zstandard (BSD) - licenses/ZSTD_LICENSE.txt
+  xxHash (BSD-2-Clause) - licenses/XXHASH_LICENSE.txt
+
+natives/<abi>/liblwjgl_lmdb.so
+  LWJGL 3.4.1 LMDB bindings (BSD-3-Clause) - licenses/LWJGL_LICENSE.txt
+  LMDB (OpenLDAP Public License 2.8) - licenses/LMDB_LICENSE.txt
+
+natives/<abi>/librocksdbjni.so
+  RocksDB 10.2.1 and RocksJava JNI (Apache License 2.0) - licenses/ROCKSDB_LICENSE_APACHE.txt
+  Portions derived from LevelDB (BSD-3-Clause) - licenses/ROCKSDB_LICENSE_LEVELDB.txt
+  Zstandard (BSD) - licenses/ZSTD_LICENSE.txt
+  LLVM libc++ (Apache License 2.0 with LLVM Exceptions), statically linked by the Android NDK
+
+natives/<abi>/libwhrv_glsl.so
+  Voxy WHRV GLSL to GLSL ES translator (JNI glue, natives-build/glsl)
+  glslang (BSD-3-Clause and other permissive licenses) - licenses/GLSLANG_LICENSE.txt
+  SPIRV-Cross (Apache License 2.0) - licenses/SPIRV_CROSS_LICENSE.txt
+  LLVM libc++ (Apache License 2.0 with LLVM Exceptions), statically linked by the Android NDK

@@ -1,0 +1,44 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "me.wanderstest3.voxywhrv.mixin",
+  "plugin": "me.wanderstest3.voxywhrv.mixin.WhrvMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "lwjgl.LibLMDBMixin",
+    "lwjgl.LibZstdMixin",
+    "rocksdb.NativeLibraryLoaderMixin",
+    "voxy.CpuLayoutMixin",
+    "voxy.LZ4CompressorMixin",
+    "voxy.StorageConfigUtilMixin",
+    "voxy.ThreadUtilsMixin"
+  ],
+  "client": [
+    "voxy.BoundRendererMixin",
+    "voxy.FrameTraceMixin",
+    "voxy.BufferClearMixin",
+    "voxy.CapabilitiesMixin",
+    "voxy.DepthStencilMixin",
+    "voxy.DownloadStreamMixin",
+    "voxy.GlBufferMixin",
+    "voxy.GlPersistentMappedBufferMixin",
+    "voxy.GlTextureMixin",
+    "voxy.LoggerMixin",
+    "voxy.MDICSectionRendererMixin",
+    "voxy.ModelUploadMixin",
+    "voxy.ModelAtlasMixin",
+    "voxy.NormalRenderPipelineMixin",
+    "voxy.SSAOMixin",
+    "voxy.ShaderBuilderMixin",
+    "voxy.TraceMixin",
+    "voxy.VoxyRenderSystemMixin",
+    "voxy.UploadStreamMixin",
+    "voxy.VoxyClientMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

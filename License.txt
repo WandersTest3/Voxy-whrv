@@ -1,0 +1,8 @@
+Voxy WHRV
+Author: Wanders_Test3
+License: ShadersPack Test3 License V1.0
+https://github.com/WandersTest3/ShadersPack-Test3-License-V1.0
+
+This license covers the Voxy WHRV source code and its Java classes only.
+Bundled native libraries are third-party software under their own licenses, see THIRD_PARTY_NOTICES.txt and the licenses folder.
+Voxy is not redistributed by this mod.

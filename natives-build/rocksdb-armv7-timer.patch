@@ -1,0 +1,15 @@
+diff --git a/utilities/transactions/lock/range/range_tree/lib/portability/toku_time.h b/utilities/transactions/lock/range/range_tree/lib/portability/toku_time.h
+index 8a9769d..6ade338 100644
+--- a/utilities/transactions/lock/range/range_tree/lib/portability/toku_time.h
++++ b/utilities/transactions/lock/range/range_tree/lib/portability/toku_time.h
+@@ -158,6 +158,10 @@ static inline tokutime_t toku_time_now(void) {
+   unsigned long result;
+   asm volatile("rdtime.d\t%0,$r0" : "=r"(result));
+   return result;
++#elif defined(__arm__)
++  struct timespec ts;
++  clock_gettime(CLOCK_MONOTONIC, &ts);
++  return (uint64_t)ts.tv_sec * 1000000000ULL + (uint64_t)ts.tv_nsec;
+ #else
+ #error No timer implementation for this platform
+ #endif

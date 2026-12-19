@@ -1,0 +1,52 @@
+plugins {
+    id 'java'
+}
+
+group = 'me.wanderstest3'
+version = project.mod_version
+
+base {
+    archivesName = 'Voxy WHRV'
+}
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly "net.fabricmc:fabric-loader:${project.loader_version}"
+    compileOnly "net.fabricmc:sponge-mixin:${project.mixin_version}"
+    compileOnly "io.github.llamalad7:mixinextras-common:${project.mixinextras_version}"
+    compileOnly "org.slf4j:slf4j-api:${project.slf4j_version}"
+    compileOnly "org.ow2.asm:asm:9.8"
+    compileOnly fileTree(dir: 'libs', include: '*.jar')
+    compileOnly fileTree(dir: 'mclibs', include: '*.jar')
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+jar {
+    archiveFileName = "Voxy WHRV ${project.version}+mc${project.minecraft_version}.jar"
+    from('License.txt')
+    from('THIRD_PARTY_NOTICES.txt')
+    from('licenses') {
+        into 'licenses'
+    }
+}

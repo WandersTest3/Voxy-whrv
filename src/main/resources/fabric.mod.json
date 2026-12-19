@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "voxywhrv",
+  "version": "${version}",
+  "name": "Voxy WHRV",
+  "description": "Android compatibility layer for Voxy on mobile launchers (PojavLauncher, Zalith, Fold Craft Launcher and forks). Ships Android builds of LWJGL zstd, LWJGL LMDB and RocksDB JNI, and adapts Voxy to Bionic.",
+  "authors": [
+    "Wanders_Test3"
+  ],
+  "license": "ShadersPack Test3 License V1.0",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "me.wanderstest3.voxywhrv.WhrvClient"
+    ],
+    "modmenu": [
+      "me.wanderstest3.voxywhrv.client.WhrvModMenu"
+    ]
+  },
+  "mixins": [
+    "voxywhrv.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "java": ">=25",
+    "voxy": ">=0.2.19-beta"
+  },
+  "icon": "assets/voxywhrv/icon.png",
+  "suggests": {
+    "modmenu": "*"
+  }
+}
